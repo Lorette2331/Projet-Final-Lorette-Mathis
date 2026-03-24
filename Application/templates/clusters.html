@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Segmentation K-Means - Zoom</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/viewerjs/1.11.6/viewer.min.css">
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+
+    .image-container {
+      cursor: zoom-in;
+      transition: transform 0.2s;
+    }
+
+    .image-container:hover {
+      transform: scale(1.01);
+    }
+
+    .card {
+      border-radius: 15px;
+    }
+
+    .btn-success {
+      background-color: #28a745;
+      border: none;
+    }
+
+    .progress {
+      height: 8px;
+      display: none;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container mt-5">
+    <div class="text-center mb-5">
+      <h1 class="fw-bold">Segmentation K-Means</h1>
+      <p class="text-muted">Traitement séquentiel de droite à gauche.</p>
+    </div>
+
+    <div class="card p-4 shadow-sm mb-4">
+      <form method="POST" id="formSéquence">
+        <div class="row align-items-center">
+          <div class="col-md-5">
+            <label class="form-label fw-bold">📁 Sélectionner une image :</label>
+            <select name="nom_image" class="form-select">
+              {% for img in images_dispo %}
+              <option value="{{ img }}" {% if img==image_en_cours %}selected{% endif %}>{{ img }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label fw-bold">Nombre de classes (K) : <span id="valK" class="badge bg-primary">{{
+                k_utilise }}</span></label>
+            <input type="range" name="n_clusters" class="form-range" min="2" max="15" step="1" value="{{ k_utilise }}"
+              oninput="document.getElementById('valK').innerText = this.value">
+            <small class="text-muted">(Prise en compte de la Position X,Y et de la luminosité)</small>
+          </div>
+          <div class="col-md-2 mt-3 mt-md-0">
+            <button type="submit" class="btn btn-success w-100">⚡ Appliquer</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="progress" id="progressCont">
+        <div id="pBar" class="progress-bar progress-bar-striped progress-bar-animated bg-info" style="width: 0%"></div>
+      </div>
+    </div>
+
+    {% if image_segmentee %}
+    <div class="row text-center mt-4" id="galerie-zoom">
+      <div class="col-md-6 mb-4">
+        <div class="card h-100 p-3 shadow">
+          <h5 class="mb-3">Originale</h5>
+          <img src="{{ url_for('static', filename='uploads/' + image_en_cours) }}"
+            class="img-fluid rounded image-container">
+        </div>
+      </div>
+      <div class="col-md-6 mb-4">
+        <div class="card h-100 p-3 shadow border-success">
+          <h5 class="mb-3">Segmentée (Dernier traitement)</h5>
+          <img src="{{ url_for('static', filename='uploads/' + image_segmentee) }}"
+            class="img-fluid rounded image-container">
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/viewerjs/1.11.6/viewer.min.js"></script>
+    <script>
+      // Animation barre de progression
+      document.getElementById('formSéquence').onsubmit = function () {
+        document.getElementById('progressCont').style.display = 'flex';
+        let bar = document.getElementById('pBar');
+        let p = 0;
+        let interval = setInterval(() => {
+          p += 33.3;
+          bar.style.width = p + '%';
+          if (p >= 100) clearInterval(interval);
+        }, 700);
+      };
+
+      // Zoom Viewer.js
+      document.addEventListener('DOMContentLoaded', function () {
+        const element = document.getElementById('galerie-zoom');
+        if (element) {
+          new Viewer(element, {
+            navbar: false,
+            title: false,
+            toolbar: { zoomIn: 4, zoomOut: 4, oneToOne: 4, reset: 4, rotateLeft: 4, rotateRight: 4 },
+            zoomRatio: 0.1,
+          });
+        }
+      });
+    </script>
+</body>
+
+</html>
