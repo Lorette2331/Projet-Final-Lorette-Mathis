@@ -1,0 +1,26 @@
+Journal des detections d'objets
+=================================
+Image analysee : Capture d’écran 2026-04-09 à 08.49.03.png
+Nombre de classes K : 6
+
+--- Bande droite (etape 1/3) ---
+Detection active : oui
+Detections cumulees : 2
+
+--- Bande centre (etape 2/3) ---
+Detection active : oui
+Detections cumulees : 4
+
+--- Bande gauche (etape 3/3) ---
+Detection active : non
+Detections cumulees : 4
+
+--- Detections finales ---
+Objet 1 -> label: bouee, centre: (435, 83), taille approx: 2x2, source: auto
+Objet 2 -> label: bouee, centre: (359, 110), taille approx: 3x3, source: auto
+Objet 3 -> label: bateau, centre: (179, 59), taille approx: 15x3, source: auto
+Objet 4 -> label: bouee, centre: (192, 118), taille approx: 2x2, source: auto
+
+Total objets detectes : 4
+Total bateaux : 1
+Total bouees : 3

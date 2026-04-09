@@ -1,147 +1,134 @@
-/* static/style.css */
+/* Palette de couleurs Modern Tech */
+:root {
+  --bg-dark: #0f172a;
+  --bg-card: rgba(30, 41, 59, 0.7);
+  --primary: #38bdf8;
+  /* Bleu ciel brillant */
+  --secondary: #0ea5e9;
+  --accent: #22c55e;
+  /* Vert détection */
+  --text-main: #f1f5f9;
+  --text-dim: #94a3b8;
+}
 
 body {
   margin: 0;
-  font-family: sans-serif;
-  background-color: #f4f4f4;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at top right, #1e293b, #0f172a);
+  color: var(--text-main);
+  min-height: 100vh;
 }
 
-/* Le bandeau noir centré */
-.navbar {
-  background-color: #333;
+/* Navbar ultra-moderne */
+nav {
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+nav ul {
   display: flex;
   justify-content: center;
-  align-items: center;
+  gap: 25px;
+  margin: 0;
   padding: 0;
+  list-style: none;
 }
 
-/* Style des liens du menu */
-.navbar a {
-  color: white;
+nav ul li a {
+  color: var(--text-dim);
   text-decoration: none;
-  padding: 14px 30px;
-  display: inline-block;
-  font-weight: bold;
-  transition: background-color 0.3s;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
 }
 
-.navbar a:hover {
-  background-color: #555;
+nav ul li a:hover,
+nav ul li a.active {
+  color: var(--primary);
+  background: rgba(56, 189, 248, 0.1);
 }
 
-/* Contenu de la page */
-.content {
-  padding: 40px 20px;
-  text-align: center;
+/* Cartes avec effet de verre */
+.card,
+.hero .card {
+  background: var(--bg-card) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 24px !important;
+  color: white !important;
+  padding: 30px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
 }
 
-/* --- NOUVEAUX STYLES POUR LA GALERIE --- */
+h1,
+h2 {
+  background: linear-gradient(to right, #fff, #38bdf8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 800;
+}
 
-/* Conteneur de la galerie en grille */
+/* Boutons "Pro" */
+.btn-action,
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--secondary)) !important;
+  border: none !important;
+  padding: 12px 28px !important;
+  border-radius: 12px !important;
+  font-weight: bold !important;
+  color: white !important;
+  transition: transform 0.2s, box-shadow 0.2s !important;
+  text-decoration: none;
+}
+
+.btn-action:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(56, 189, 248, 0.4);
+}
+
+/* Galerie d'images */
 .galerie {
   display: grid;
-  /* Crée 5 colonnes égales */
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 20px;
-  padding: 20px;
-  max-width: 1200px;
-  margin: 0 auto; /* Centre la galerie dans la page */
+  padding: 20px 0;
 }
 
-/* Style de chaque vignette */
 .carte-image {
-  background: white;
-  border-radius: 8px;
-  padding: 10px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s;
-  text-align: center;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 15px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s ease;
 }
 
 .carte-image:hover {
-  transform: translateY(-5px); /* Petit saut vers le haut au survol */
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  border-color: var(--primary);
+  transform: scale(1.03);
 }
 
-/* Forcer les images en vignettes uniformes */
 .carte-image img {
   width: 100%;
-  height: 150px; /* Hauteur fixe pour que tout soit aligné */
-  object-fit: cover; /* Recadre l'image pour remplir le rectangle sans la déformer */
-  border-radius: 4px;
+  height: 180px;
+  object-fit: cover;
 }
 
-/* Texte sous les vignettes */
 .nom-fichier {
-  margin-top: 10px;
-  font-size: 0.8em;
-  color: #666;
-  word-break: break-all; /* Coupe les noms trop longs */
+  padding: 10px;
+  font-size: 0.8rem;
+  color: var(--text-dim);
 }
 
-/* Adaptation pour les écrans plus petits */
-@media (max-width: 1100px) {
-  .galerie {
-    grid-template-columns: repeat(3, 1fr);
-  } /* 3 par ligne sur tablette */
-}
-
-@media (max-width: 700px) {
-  .galerie {
-    grid-template-columns: repeat(2, 1fr);
-  } /* 2 par ligne sur mobile */
-}
-
-/* ////////////////// */
-
-/* Espacement du bouton de sélection */
-.container-action {
-  margin: 30px 0;
-}
-
-/* Cache l'input moche par défaut */
-.input-cache {
-  display: none;
-}
-
-/* Style du bouton personnalisé */
-.btn-ia {
-  padding: 15px 25px;
-  font-size: 16px;
-  cursor: pointer;
-  background-color: #333;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  transition: background-color 0.3s;
-}
-
-.btn-ia:hover {
-  background-color: #555;
-}
-
-/* Entête de chaque groupe de l'IA */
-.entete-groupe {
-  margin-top: 50px;
-  text-align: left;
-  border-bottom: 2px solid #ddd;
-  padding-bottom: 10px;
-}
-
-.titre-groupe {
-  color: #333;
-  background-color: #eee;
-  display: inline-block;
-  padding: 5px 15px;
-  border-radius: 5px;
-  margin: 0;
-}
-
-/* Style du message quand il n'y a pas d'images */
-.message-vide {
-  margin-top: 50px;
-  color: #888;
-  font-style: italic;
+/* Custom Progress Bar */
+.progress {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  height: 10px !important;
+  border-radius: 20px !important;
 }

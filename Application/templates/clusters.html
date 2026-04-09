@@ -4,123 +4,164 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Segmentation K-Means - Zoom</title>
+  <title>K-Means - Deep Sea Tech</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/viewerjs/1.11.6/viewer.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <style>
-    body {
-      background-color: #f8f9fa;
-    }
-
-    .image-container {
+    /* Styles spécifiques pour le zoom */
+    .img-compare {
       cursor: zoom-in;
-      transition: transform 0.2s;
+      transition: transform 0.3s ease;
     }
 
-    .image-container:hover {
-      transform: scale(1.01);
+    .img-compare:hover {
+      transform: scale(1.02);
     }
 
-    .card {
-      border-radius: 15px;
-    }
-
-    .btn-success {
-      background-color: #28a745;
-      border: none;
-    }
-
-    .progress {
-      height: 8px;
+    .modal-zoom {
       display: none;
-      margin-top: 15px;
+      position: fixed;
+      z-index: 2000;
+      padding-top: 50px;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.9);
+    }
+
+    .modal-content-zoom {
+      margin: auto;
+      display: block;
+      max-width: 90%;
+      max-height: 85vh;
+      border: 3px solid #38bdf8;
+      border-radius: 12px;
+    }
+
+    .close-zoom {
+      position: absolute;
+      top: 15px;
+      right: 35px;
+      color: #fff;
+      font-size: 40px;
+      font-weight: bold;
+      cursor: pointer;
     }
   </style>
 </head>
 
 <body>
 
-  <div class="container mt-5">
-    <div class="text-center mb-5">
-      <h1 class="fw-bold">Segmentation K-Means</h1>
-      <p class="text-muted">Traitement séquentiel de droite à gauche.</p>
-    </div>
+  <nav>
+    <ul>
+      <li><a href="/">Accueil</a></li>
+      <li><a href="/repertoire">Répertoire</a></li>
+      <li><a href="/clusters" class="active">Kmeans</a></li>
+      <li><a href="/verrous">Verrous</a></li>
+    </ul>
+    </ul>
+  </nav>
 
-    <div class="card p-4 shadow-sm mb-4">
-      <form method="POST" id="formSéquence">
-        <div class="row align-items-center">
-          <div class="col-md-5">
-            <label class="form-label fw-bold">📁 Sélectionner une image :</label>
-            <select name="nom_image" class="form-select">
-              {% for img in images_dispo %}
-              <option value="{{ img }}" {% if img==image_en_cours %}selected{% endif %}>{{ img }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div class="col-md-5">
-            <label class="form-label fw-bold">Nombre de classes (K) : <span id="valK" class="badge bg-primary">{{
-                k_utilise }}</span></label>
-            <input type="range" name="n_clusters" class="form-range" min="2" max="15" step="1" value="{{ k_utilise }}"
-              oninput="document.getElementById('valK').innerText = this.value">
-            <small class="text-muted">(Prise en compte de la Position X,Y et de la luminosité)</small>
-          </div>
-          <div class="col-md-2 mt-3 mt-md-0">
-            <button type="submit" class="btn btn-success w-100">⚡ Appliquer</button>
-          </div>
-        </div>
-      </form>
-
-      <div class="progress" id="progressCont">
-        <div id="pBar" class="progress-bar progress-bar-striped progress-bar-animated bg-info" style="width: 0%"></div>
-      </div>
-    </div>
-
-    {% if image_segmentee %}
-    <div class="row text-center mt-4" id="galerie-zoom">
-      <div class="col-md-6 mb-4">
-        <div class="card h-100 p-3 shadow">
-          <h5 class="mb-3">Originale</h5>
-          <img src="{{ url_for('static', filename='uploads/' + image_en_cours) }}"
-            class="img-fluid rounded image-container">
+  <main class="container py-5">
+    <div class="row justify-content-center mb-5">
+      <div class="col-lg-10">
+        <div class="card text-center p-4 shadow">
+          <h1 class="mb-4">Analyse IA</h1>
+          <form method="POST" class="row g-3 justify-content-center align-items-end">
+            <div class="col-md-5 text-start">
+              <label class="form-label text-dim">Sélectionner une image</label>
+              <select name="nom_image" class="form-select bg-dark text-white border-secondary">
+                {% for img in images_dispo %}
+                <option value="{{ img }}" {% if img==image_en_cours %}selected{% endif %}>{{ img }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-2 text-start">
+              <label class="form-label text-dim">Précision (K)</label>
+              <input type="number" name="n_clusters" class="form-control bg-dark text-white border-secondary"
+                value="{{ k_utilise }}">
+            </div>
+            <div class="col-md-3">
+              <button type="submit" class="btn-action w-100">Démarrer le scan</button>
+            </div>
+          </form>
         </div>
       </div>
-      <div class="col-md-6 mb-4">
-        <div class="card h-100 p-3 shadow border-success">
-          <h5 class="mb-3">Segmentée (Dernier traitement)</h5>
-          <img src="{{ url_for('static', filename='uploads/' + image_segmentee) }}"
-            class="img-fluid rounded image-container">
+    </div>
+
+    {% if task_id %}
+    <div class="row justify-content-center">
+      <div class="col-lg-12">
+        <div class="card p-4 text-center border-info shadow-lg">
+          <h2 id="statusText" class="h4 text-info fw-bold mb-4">Initialisation...</h2>
+          <div class="progress mb-5 mx-auto" style="height: 10px; max-width: 600px;">
+            <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-info"
+              style="width: 0%"></div>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-md-6">
+              <p class="text-dim mb-2">Image Originale</p>
+              <div class="rounded-4 overflow-hidden border border-secondary">
+                <img src="/static/uploads/{{ image_en_cours }}" class="img-fluid img-compare"
+                  onclick="agrandir(this.src)">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <p class="text-dim mb-2">Segmentation Progressive</p>
+              <div class="rounded-4 overflow-hidden border border-info bg-black">
+                <img id="resultImage" src="" class="img-fluid img-compare" onclick="agrandir(this.src)">
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
     {% endif %}
+  </main>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/viewerjs/1.11.6/viewer.min.js"></script>
-    <script>
-      // Animation barre de progression
-      document.getElementById('formSéquence').onsubmit = function () {
-        document.getElementById('progressCont').style.display = 'flex';
-        let bar = document.getElementById('pBar');
-        let p = 0;
-        let interval = setInterval(() => {
-          p += 33.3;
-          bar.style.width = p + '%';
-          if (p >= 100) clearInterval(interval);
-        }, 700);
-      };
+  <div id="zoomModal" class="modal-zoom" onclick="this.style.display='none'">
+    <span class="close-zoom">&times;</span>
+    <img class="modal-content-zoom" id="imgFull">
+    <p class="text-center text-white mt-3">Cliquez pour fermer</p>
+  </div>
 
-      // Zoom Viewer.js
-      document.addEventListener('DOMContentLoaded', function () {
-        const element = document.getElementById('galerie-zoom');
-        if (element) {
-          new Viewer(element, {
-            navbar: false,
-            title: false,
-            toolbar: { zoomIn: 4, zoomOut: 4, oneToOne: 4, reset: 4, rotateLeft: 4, rotateRight: 4 },
-            zoomRatio: 0.1,
+  <script>
+    function agrandir(src) {
+      document.getElementById("zoomModal").style.display = "block";
+      document.getElementById("imgFull").src = src;
+    }
+
+    const taskId = "{{ task_id }}";
+    if (taskId) {
+      const resultImage = document.getElementById("resultImage");
+      const statusText = document.getElementById("statusText");
+      const progressBar = document.getElementById("progressBar");
+
+      function pollStatus() {
+        fetch("/task_status/" + taskId)
+          .then(res => res.json())
+          .then(data => {
+            if (data.status === "running" || data.status === "pending") {
+              let p = (data.step / data.total_steps) * 100;
+              progressBar.style.width = p + "%";
+              statusText.innerText = "Traitement Section " + data.step + " / 3";
+              if (data.progress_image) {
+                resultImage.src = "/static/uploads/" + data.progress_image + "?t=" + new Date().getTime();
+              }
+              setTimeout(pollStatus, 800);
+            } else if (data.status === "done") {
+              progressBar.style.width = "100%";
+              statusText.innerText = "✅ Analyse complétée";
+              resultImage.src = "/static/uploads/" + data.result_image + "?t=" + new Date().getTime();
+            }
           });
-        }
-      });
-    </script>
+      }
+      pollStatus();
+    }
+  </script>
 </body>
 
 </html>
